@@ -36,7 +36,7 @@ def get_score(case):
             timeout=TIMEOUT_SECONDS,
         )
     except requests.exceptions.Timeout:
-        ...  # yours: no answer came in time. One line: return the constant NO_SCORE.
+        return NO_SCORE
     if r.status_code != 200:
-        ...  # yours: refused (401, 403) or a bad request (400). One line: return NO_SCORE too.
+        return NO_SCORE
     return r.json()["predictions"][0]

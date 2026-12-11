@@ -42,34 +42,34 @@ def test_a_score_comes_back():
 
 
 def test_a_refused_call_gives_no_score_now():
-    """Yours: a 401 response (one test is enough; a 403 is handled the same way). Start from the first test: copy its
-    two lines, change answer(200, {...}) to answer(401), and assert scoring.NO_SCORE instead of "yes"."""
+    """A refused call returns the fallback."""
     setup_module()
-    ...
+    with mock.patch.object(requests, "post", return_value=answer(401)):
+        assert scoring.get_score(ONE_RETURN) == scoring.NO_SCORE
 
 
 def test_a_bad_request_gives_no_score_now():
-    """Yours: a 400 response, as when a required field is left out. Start from the first test: copy its two lines,
-    change answer(200, {...}) to answer(400), and assert scoring.NO_SCORE instead of "yes"."""
+    """A bad request returns the fallback."""
     setup_module()
-    ...
+    with mock.patch.object(requests, "post", return_value=answer(400)):
+        assert scoring.get_score(ONE_RETURN) == scoring.NO_SCORE
 
 
 def test_no_answer_in_time_gives_no_score_now():
-    """Yours: here the call never answers: requests.post raises requests.exceptions.Timeout. So use side_effect
-    instead of return_value: mock.patch.object(requests, "post", side_effect=requests.exceptions.Timeout).
-    Assert scoring.NO_SCORE."""
+    """A request timeout returns the fallback."""
     setup_module()
-    ...
+    with mock.patch.object(requests, "post", side_effect=requests.exceptions.Timeout):
+        assert scoring.get_score(ONE_RETURN) == scoring.NO_SCORE
 
 
 def test_the_call_keeps_its_contract():
-    """Yours: check what get_score SENDS, as contract.md says.
-    1) Capture the call: with mock.patch.object(requests, "post", return_value=answer(200, {"predictions": ["no"]}))
-       as post:, and call get_score(ONE_RETURN) under it.
-    2) After the `with`, post.call_args.kwargs holds what get_score passed to requests.post: its "json", "timeout"
-       and "headers".
-    3) Assert three things: the columns inside json's "dataframe_split" equal FIELDS; a timeout is set (any value);
-       headers' "Authorization" starts with "Bearer "."""
+    """Send one ordered row with the configured timeout and Bearer authorization."""
     setup_module()
-    ...
+    with mock.patch.object(requests, "post", return_value=answer(200, {"predictions": ["no"]})) as post:
+        scoring.get_score(ONE_RETURN)
+    post.assert_called_once_with(
+        scoring.ENDPOINT_URL,
+        json={"dataframe_split": {"columns": FIELDS, "data": [ONE_RETURN]}},
+        timeout=30,
+        headers={"Authorization": "Bearer stand-in-token"},
+    )

@@ -1,0 +1,7 @@
+{
+  "feature": "other_income_amt",
+  "training_average": 7584.05,
+  "batch_average": 14959.356,
+  "action": "retrain",
+  "reason": "other_income_amt had the largest relative shift. Use labelled data from the later season to retrain and validate the model. Compare selection rates for cases with high other income and monitor agi_amt for related drift before promoting a new version."
+}

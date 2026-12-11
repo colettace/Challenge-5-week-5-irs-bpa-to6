@@ -1,15 +1,28 @@
 # The call's contract (part 3)
 
-What `get_score`'s call to the endpoint promises. Fill each part in your own words, but write the field names exactly as `given/signature.json` lists them (the same file as Tuesday's). That file also says which fields are required.
+`get_score` sends one case in the endpoint's `dataframe_split` format. The payload includes the ordered column names and one row of matching values.
 
 ## Fields in
 
-<!-- Name all twelve fields, in order, and say which are required. Copy the names from given/signature.json: its "inputs" lists them in order, and "required": true marks a required one. -->
+All twelve fields are required, in this order.
+
+1. `filing_status`
+2. `wages_amt`
+3. `taxable_interest_amt`
+4. `other_income_amt`
+5. `total_income`
+6. `agi_amt`
+7. `deduction_amt`
+8. `deduction_missing`
+9. `total_tax_amt`
+10. `withholding_amt`
+11. `tax_to_agi`
+12. `deduction_to_agi`
 
 ## Back on success
 
-<!-- The status code (a number, such as 200), and where the score is in the response. The last line of get_score in scoring.py shows where it reads the score. -->
+On HTTP 200, the function returns the first entry in the JSON response's `predictions` array, a `yes` or `no` relative risk indicator.
 
 ## Back on failure
 
-<!-- What get_score returns when the call is refused, gets a bad request, or gets no answer in time. Name each case and its status code; the description of get_score in scoring.py lists them. -->
+The function returns `no score now` for a refused call (HTTP 401 or 403), a bad request (HTTP 400), or a request timeout (no HTTP status received). The request uses a 30-second timeout.

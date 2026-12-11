@@ -1,22 +1,18 @@
 # Is the endpoint answering? (part 4)
 
-Read these from **Serving > trainer-case-selection > Metrics**, with the time range set to cover your burst (cell 11 prints when it started and ended, in UTC: right after the burst, **Last 30 mins** covers it). Hover over a point to read its value. `calls.json`, written by cell 11, keeps your twenty calls and what came back.
-
-The endpoint is shared and its charts may not show your broken calls: `calls.json` is the record of your own failures.
+The 20-call burst ran from 17:31:05 to 17:31:06 UTC on 2026-12-11. The shared `trainer-case-selection` metrics below come from the Databricks CLI export sample ending at 17:32 UTC, which covers the burst minute. The rates use the minute counts divided by 60. The latency percentiles are estimates from the cumulative request-latency histogram.
 
 | Number | Value | Unit |
 |---|---|---|
-| Request rate (chart: Response rate) | | per second |
-| Error rate (chart: Response error rates; add the 4XX and 5XX lines) | | per second |
-| Latency P50 (chart: Latency, p50) | | ms |
-| Latency P99 (chart: Latency, p99) | | ms |
+| Request rate | 0.183 (11 in the minute) | requests/s |
+| Error rate | 0.0167 (one 4XX and zero 5XX in the minute) | errors/s |
+| Latency P50 | approximately 10.0 | ms |
+| Latency P99 | approximately 44.5 (bucket upper bound 45) | ms |
 
-Failures I caused on purpose: <!-- how many of your twenty calls were broken, and which -->
+Three calls were intentionally broken. Call 4 used a wrong token and returned HTTP 401. Call 11 omitted required field `agi_amt` and returned HTTP 400. Call 17 used a deliberately short timeout and received no HTTP response.
 
-Share of my unbroken calls that failed: <!-- a percentage; cell 11 prints it -->
+**Unbroken calls that failed** — 0 of 17 (0%). [Call records](calls.json)
 
-Is the endpoint answering as it should, against the limits in README.md? Write yes or no after "Verdict:".
+Verdict: yes
 
-Verdict:
-
-Why: <!-- one or two sentences: which numbers decide it, and why your own broken calls don't count against the endpoint -->
+The 0% failure rate is within the 15% limit, and the P99 bucket upper bound of 45 ms is below 30,000 ms. The three calls deliberately sent with invalid settings are excluded from the unbroken-call failure rate. The shared metrics include traffic from other users and can omit failures such as rejected authentication and client timeouts.

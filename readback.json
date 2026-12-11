@@ -1,0 +1,20 @@
+{
+  "model": "course.learner_90.case_selection_model",
+  "model_description": "Gives each training case a relative risk indicator for case selection.",
+  "aliases": {
+    "champion": "1"
+  },
+  "versions": [
+    {
+      "version": "1",
+      "run_id": "4e7b042ee98a4a0f9b1d26e1ce752be0",
+      "description": "Trained on labelled course.returns.model_train records with the twelve Week 4 features, including other income."
+    },
+    {
+      "version": "2",
+      "run_id": "a1d3c987226741d6a7c7fc9e76cd4057",
+      "description": "The case review selected 8 of 15 returns with the candidate, versus 14 with the original. All six candidate misses reported more than $15,000 in other income (line 8), a field omitted from candidate training."
+    }
+  ],
+  "read_at": "2026-12-11T17:31:01+00:00"
+}
